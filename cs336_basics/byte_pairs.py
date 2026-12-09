@@ -1,6 +1,6 @@
 from collections import Counter
 
-def byte_pairs_initialize(complete_counter:Counter[tuple[bytes, ...]]):     #统计相邻的token出现的频次
+def byte_pairs_initialize(complete_counter:Counter[tuple[bytes, ...]], sequence2number:dict[tuple[bytes, ...], int], index:dict[tuple[bytes, bytes], set[int]]):     #统计相邻的token出现的频次
     pair_counts:Counter[tuple[bytes, bytes]] = Counter()     #新的元组的字典，每个元组对应一个token对
     for key in complete_counter:                                 #遍历每一个token序列
         count = complete_counter[key]
@@ -8,13 +8,20 @@ def byte_pairs_initialize(complete_counter:Counter[tuple[bytes, ...]]):     #统
             left = key[i]                       
             right = key[i+1]
             recent:tuple=(left,right)
+            if recent not in index:
+                index[recent] = set()
+            index[recent].add(sequence2number[key])
             pair_counts[recent] = pair_counts.get(recent, 0) + count
-    return pair_counts
+    return pair_counts, index
 
-def update_pair_counts(pair_counts:Counter[tuple[bytes, bytes]], old_sequence, merged_sequence_tuple, count):       #每次merge后通过比较增减量来更新pair_counts
+def update_pair_counts(pair_counts:Counter[tuple[bytes, bytes]], old_sequence, merged_sequence_tuple, count, sequence2number, index):       #每次merge后通过比较增减量来更新pair_counts
     if old_sequence != merged_sequence_tuple:
-        old = byte_pairs_initialize({old_sequence:count})
-        new = byte_pairs_initialize({merged_sequence_tuple:count})
+        old, index = byte_pairs_initialize({old_sequence:count}, sequence2number, index)
+        sequence2number[merged_sequence_tuple] = sequence2number[old_sequence]
+        new, index = byte_pairs_initialize({merged_sequence_tuple:count}, sequence2number, index)
+        for pair in old.keys()-new.keys():
+            index[pair].discard(sequence2number[old_sequence])
+        del sequence2number[old_sequence]
         pair_counts.subtract(old)                                           #用旧的贡献去更新pair_counts
         pair_counts.update(new)                                             #用新的贡献去更新pair_counts
     return pair_counts

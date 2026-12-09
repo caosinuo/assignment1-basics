@@ -45,19 +45,30 @@ def train_bpe(input_path:str,special_tokens_list:list[str], vocab_size):
                 final_list.append((input_path, start, end, special_tokens_list))
             for sub_Counter in p.starmap(process_single, final_list):                    #用每一个进程得到的子Counter，遍历更新总Counter
                 complete_Counter.update(sub_Counter)                                    #得到所有并行预分词合并后的Counter
-    pair_counts = byte_pairs_initialize(complete_Counter)                               #用预分词后的Counter做初始化，得到相邻token频次表    
+    sequence2number:dict[tuple[bytes, ...], int] = {}
+    num = 1
+    for sq in complete_Counter:
+        sequence2number[sq] = num
+        num+=1
+    index:dict[tuple[bytes, bytes], set[int]] = {}
+    number2sequence = {value:key for key, value in sequence2number.items()}
+    pair_counts, index = byte_pairs_initialize(complete_Counter, sequence2number, index)                               #用预分词后的Counter做初始化，得到相邻token频次表  
+
     while(len(vocab) < vocab_size):
-        next:Counter[tuple[bytes, ...]] = {}            #传给下一轮进行训练的pre-token的频次表的Counter
         max_pair = select_pair(pair_counts)
+        selected_Counter:list[tuple[bytes, ...]] = []
         if max_pair is None:                            #找不到下一对token，停止训练
             break
+        for i in index[max_pair]:
+            selected_Counter.append(number2sequence[i])
         vocab, merges = merge_pair(max_pair, vocab, merges)     #登记新的token
-        for old_sequence in complete_Counter:                #接下来需要做pair_counts的更新，该循环遍历complete_Counter里的旧序列，得到新序列，两个序列会作为参数传入update_pair_counts
+        for old_sequence in selected_Counter:                #接下来需要做pair_counts的更新，该循环遍历complete_Counter里的旧序列，得到新序列，两个序列会作为参数传入update_pair_counts
             count = complete_Counter[old_sequence]
             merged_sequence_tuple = merge_sequence(old_sequence, max_pair)      #把这一轮选出的一对token在旧序列上并成了一个更长的token
-            next[merged_sequence_tuple] = next.get(merged_sequence_tuple, 0) + count        #把原片段的出现次数累加到合并后的片段序列上
-            pair_counts = update_pair_counts(pair_counts, old_sequence, merged_sequence_tuple, count)   #更新pair_counts
-        complete_Counter = next         #更新pre-token的频次表，准备进行下一轮的merge
+            pair_counts = update_pair_counts(pair_counts, old_sequence, merged_sequence_tuple, count, sequence2number, index)   #更新pair_counts
+            number2sequence[sequence2number[merged_sequence_tuple]] = merged_sequence_tuple
+            complete_Counter[merged_sequence_tuple] = complete_Counter[old_sequence]        #更新pre-token的频次表，准备进行下一轮的merge
+            del complete_Counter[old_sequence]
     return vocab, merges
 
 if __name__ == "__main__":
