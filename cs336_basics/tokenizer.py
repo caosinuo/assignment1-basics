@@ -1,13 +1,20 @@
-from typing import Iterable, Iterator
-import regex as re
-PAT = r"""'(?:[sdmt]|ll|ve|re)| ?\p{L}+| ?\p{N}+| ?[^\s\p{L}\p{N}]+|\s+(?!\S)|\s+"""
-from .byte_pairs import merge_sequence
+from functools import lru_cache
 import json
-from tests.common import gpt2_bytes_to_unicode
+from typing import Iterable, Iterator
 
-def iter_pretokens(text)->Iterator[bytes]:                          #根据预分词的正则表达式用迭代器返回一个bytes
-    for match in re.finditer(PAT, text):
+import regex as re
+
+from .byte_pairs import merge_sequence
+from .pretokenization import PAT
+
+PRETOKEN = re.compile(PAT)
+SINGLE_BYTES = tuple(bytes([i]) for i in range(256))
+
+
+def iter_pretokens(text:str) -> Iterator[bytes]:
+    for match in PRETOKEN.finditer(text):
         yield match.group(0).encode("utf-8")
+
 
 class Tokenizer:
     def __init__(self, vocab:dict[int, bytes], merges:list[tuple[bytes, bytes]], special_tokens:list[str] | None = None) -> None:
@@ -21,7 +28,16 @@ class Tokenizer:
             while i in self.vocab:
                 i += 1
             self.vocab[i] = special_token.encode("utf-8")                      #special tokens加入词表做初始化
-    
+
+        self.bytes2ID = {value: key for key, value in self.vocab.items()}
+        self.merge_rank = {pair: i for i, pair in enumerate(merges)}       #越早学到的合并规则优先级越高
+        self.special_pattern = None
+        if self.special_tokens:
+            ordered = sorted(self.special_tokens, key=len, reverse=True)
+            pattern = "|".join(re.escape(token) for token in ordered)
+            self.special_pattern = re.compile(f"({pattern})")              #保留分隔符，重叠时优先匹配长token
+        self._cached_piece = lru_cache(maxsize=65536)(self._encode_piece)   #缓存只在当前分词器内使用
+
     def decode(self, ID_list:list[int]):                    #把ID_list里的ID解码成vocab里对应的bytes加入list里，把这个list join成一个str，用utf-8解码
         bytes_list:list[bytes] = []                     
         for ID in ID_list:
@@ -30,37 +46,36 @@ class Tokenizer:
         output = Bytes.decode("utf-8", errors="replace")
         return output
 
-    def encode(self, input:str):                        
+    def _encode_piece(self, piece:bytes) -> tuple[int, ...]:
+        tokens = tuple(SINGLE_BYTES[i] for i in piece)
+        limit = len(self.merges)
+        while len(tokens) > 1:
+            best = limit
+            for pair in zip(tokens, tokens[1:]):                          #只查当前片段中实际相邻的pair
+                rank = self.merge_rank.get(pair, limit)
+                if rank < best:
+                    best = rank
+            if best == limit:                                             #没有可用的合并规则
+                break
+            tokens = merge_sequence(tokens, self.merges[best])             #从左到右合并所有不重叠的匹配
+        return tuple(self.bytes2ID[token] for token in tokens)
+
+    def encode(self, input:str) -> list[int]:
         ID_list:list[int] = []
-        bytes2ID = {value:key for key, value in self.vocab.items()}     #反转一下vocab的键值，后面需要遍历byte找ID存入ID_list
-        if not self.special_tokens:
-            parts = [input]
-        else:
-            sorted_special_tokens = sorted(self.special_tokens, key=len,reverse=True)
-            escaped_special_tokens:list[str]=[]
-            for i in sorted_special_tokens:
-                escaped_special_tokens.append(re.escape(i))
-            joined_special_tokens = "|".join(escaped_special_tokens)
-            parts = re.split(f"({joined_special_tokens})", input)               #按照特殊token切割并保留特殊token在parts里
-        for part in parts:
-            if part in self.special_tokens:                                     #特殊token就直接找对应ID加入list中
-                ID_list.append(bytes2ID[part.encode("utf-8")])
+        parts = self.special_pattern.split(input) if self.special_pattern else [input]
+        for index, part in enumerate(parts):
+            if index % 2 == 1:                                            #分隔符在奇数位置，直接写入特殊token的ID
+                ID_list.append(self.bytes2ID[part.encode("utf-8")])
                 continue
-            for piece in iter_pretokens(part):                                  #文本，正常解析即可
-                tokens:tuple[bytes, ...] = tuple(piece[i:i+1] for i in range(len(piece)))       #每个piece拆成一个个单byte，存入tokens
-                for pair in self.merges:
-                    tokens = merge_sequence(tokens, pair)                   #对每个merges里的pair都更新一下tokens
-                for token_bytes in tokens:
-                    ID_list.append(bytes2ID[token_bytes])
+            for piece in iter_pretokens(part):
+                if len(piece) > 128:                                      #长片段不放进缓存
+                    ID_list.extend(self._encode_piece(piece))
+                else:
+                    ID_list.extend(self._cached_piece(piece))
         return ID_list
 
     def encode_iterable(self, iterable: Iterable[str]) -> Iterator[int]:
         pending:str = ""                                              #用于表示已经读到但还没输出的文本，每次将新的piece接到后面，找到确认好的预分词边界，左侧encode，右侧保留
-        sorted_special_tokens = sorted(self.special_tokens, key=len,reverse=True)
-        escaped_special_tokens:list[str]=[]
-        for i in sorted_special_tokens:
-            escaped_special_tokens.append(re.escape(i))
-        joined_special_tokens = "|".join(escaped_special_tokens)
         for piece in iterable:
             pending += piece
             last:int = 0                                                    #pending从last指向的下标开始
@@ -71,8 +86,8 @@ class Tokenizer:
                     if pending.endswith(prefix):
                         start = len(pending) - length
                         scan_limit = min(scan_limit, start)
-            if self.special_tokens:                                   #没有special token的时候，pending会被”“空字符串切成一个个单字符，加入条件避免该情况
-                for match in re.finditer(joined_special_tokens, pending):
+            if self.special_pattern:
+                for match in self.special_pattern.finditer(pending):
                     if match.end() <= scan_limit:                             #这段文本没有超过文本上限，直接把last设为这个specialtoken的末尾
                         last = match.end()
                     elif match.start() < scan_limit:                          #specialtoken的头尾正好跨过了文本上限，如果正常切会破坏这个特殊token，因此要讲文本上限缩短
@@ -88,6 +103,8 @@ class Tokenizer:
 
     @classmethod
     def from_files(cls, vocab_filepath:str, merges_filepath:str, special_tokens:list[str] | None = None):
+        from tests.common import gpt2_bytes_to_unicode
+
         with open(vocab_filepath) as f:                             #读取vocab的内容并更新vocab
             raw = json.load(f)
             byte_to_char = gpt2_bytes_to_unicode()

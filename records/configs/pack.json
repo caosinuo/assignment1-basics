@@ -1,0 +1,20 @@
+{
+  "seed": 42,
+  "batch_size": 64,
+  "context_length": 256,
+  "steps": 20000,
+  "eval_batches": 10,
+  "vocab_size": 32000,
+  "torch": "2.11.0",
+  "bpe_sha256": "765d4eec27ddea9981550b1367e4c750f539e6647ff03fae52668510f210dc7e",
+  "train": {
+    "sha256": "6ba11a3be4a62cf958636fc98a6fd121af1caef4c8b40e0d4ab9765e9d2c554f",
+    "bytes": 657920000,
+    "source_sha256": "e736315eb244aa6adbbceea6ab0651cc544bc094adc4071763c97e99c241ca6c"
+  },
+  "valid": {
+    "sha256": "ef006d5acac4f35d564b479ce3693ceac60faf77cbb789525f61fbf2b0b6cf77",
+    "bytes": 328960,
+    "source_sha256": "644d6bb54a0fe0e9e9605e60a7b904967b50e25d22d32aa20e9cfb343283e577"
+  }
+}

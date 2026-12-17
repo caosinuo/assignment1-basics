@@ -1,0 +1,15 @@
+{
+  "torch": "2.11.0",
+  "device": "cpu",
+  "num_threads": 3,
+  "source_sha256": {
+    "tinystories_train.bin": "9ef3250b31cf6ab174cd42d2cf31fc70d451012e913b417faaa47a5b9f1e150b",
+    "tinystories_valid.bin": "5831fc18b035d8c133665d2af7bca926be6c401d195c0ad272554a5711cdc04d"
+  },
+  "windows_sha256": {
+    "train": "c2beffa3f4c7e5cde99b372c2ed9f8b634ec9303b9c42aacdb57419e896c37e1",
+    "valid": "902ed0543fe830972e435c2699092202db8473d377e43e00358e19f53e1939c2"
+  },
+  "train_window_seed": 42,
+  "valid_window_seed": 43
+}

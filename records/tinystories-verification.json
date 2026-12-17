@@ -1,0 +1,28 @@
+{
+  "valid": {
+    "input_bytes": 22502601,
+    "tokens": 5465883,
+    "eot": 27630,
+    "seconds": 2.1399746669922024,
+    "sha256": "5831fc18b035d8c133665d2af7bca926be6c401d195c0ad272554a5711cdc04d",
+    "size": 10931766,
+    "range": [
+      10,
+      9999
+    ],
+    "bytes_per_token": 4.1169
+  },
+  "train": {
+    "input_bytes": 2227753162,
+    "tokens": 541229347,
+    "eot": 2717699,
+    "seconds": 239.10718579101376,
+    "sha256": "9ef3250b31cf6ab174cd42d2cf31fc70d451012e913b417faaa47a5b9f1e150b",
+    "size": 1082458694,
+    "range": [
+      9,
+      9999
+    ],
+    "bytes_per_token": 4.1161
+  }
+}

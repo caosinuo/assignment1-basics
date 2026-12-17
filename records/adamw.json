@@ -1,0 +1,11 @@
+{
+  "p": 1635537600,
+  "per_sequence_activation_bytes": 16356614144,
+  "fixed_bytes": 26168601600,
+  "max_batch_80GB": 3,
+  "max_batch_80GiB": 3,
+  "flops_forward": 3506703564800,
+  "flops_optimizer_factored": 21261988800,
+  "flops_optimizer_literal": 22897526400,
+  "hours": 4836.190623144512
+}

@@ -17,10 +17,10 @@ def byte_pairs_initialize(complete_counter:Counter[tuple[bytes, ...]], sequence2
 def update_pair_counts(pair_counts:Counter[tuple[bytes, bytes]], old_sequence, merged_sequence_tuple, count, sequence2number, index):       #每次merge后通过比较增减量来更新pair_counts
     if old_sequence != merged_sequence_tuple:
         old, index = byte_pairs_initialize({old_sequence:count}, sequence2number, index)
-        sequence2number[merged_sequence_tuple] = sequence2number[old_sequence]
-        new, index = byte_pairs_initialize({merged_sequence_tuple:count}, sequence2number, index)
+        sequence2number[merged_sequence_tuple] = sequence2number[old_sequence]                  #合并后的序列应当覆盖原序列，先创建合并后序列的编号并赋值
+        new, index = byte_pairs_initialize({merged_sequence_tuple:count}, sequence2number, index)       #更新了index，加入了merged的pair的键值对，编号
         for pair in old.keys()-new.keys():
-            index[pair].discard(sequence2number[old_sequence])
+            index[pair].discard(sequence2number[old_sequence])              #index里去除旧序列的pair
         del sequence2number[old_sequence]
         pair_counts.subtract(old)                                           #用旧的贡献去更新pair_counts
         pair_counts.update(new)                                             #用新的贡献去更新pair_counts

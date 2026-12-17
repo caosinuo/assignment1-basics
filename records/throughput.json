@@ -1,0 +1,26 @@
+{
+  "tinystories": {
+    "source": "TinyStoriesV2-GPT4-valid.txt",
+    "n_bytes": 4194182,
+    "n_tokens": 1019077,
+    "durations": [
+      2.1383495000191033,
+      2.2345401250058785,
+      2.7841753750108182
+    ],
+    "bytes_per_second": 1876977.7069852196,
+    "sample_sha256": "e05ca406b4214c9b3fb2721b3f671d08f8fe4631f553b7c201ab9274a21cb181"
+  },
+  "owt": {
+    "source": "owt_valid.txt",
+    "n_bytes": 4192462,
+    "n_tokens": 947276,
+    "durations": [
+      5.784057709039189,
+      5.773437374969944,
+      13.78301516699139
+    ],
+    "bytes_per_second": 724830.5965979764,
+    "sample_sha256": "9dcb012951fe1cd190dd775b792d02dad06e11ac3f62e2b8fc3dfcf6be3f9661"
+  }
+}

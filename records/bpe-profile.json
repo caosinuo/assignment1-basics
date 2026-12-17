@@ -1,0 +1,38 @@
+{
+  "tinystories": {
+    "elapsed_s": 361.27,
+    "maxrss_bytes": 1733885952,
+    "separate_cProfile_run": {
+      "total_s": 995.6279820809993,
+      "functions": {
+        "select_pair": {
+          "calls": 9743,
+          "self_s": 0.02062989,
+          "cumulative_s": 56.718339175000004
+        },
+        "update_pair_counts": {
+          "calls": 583927219,
+          "self_s": 23.670342866000002,
+          "cumulative_s": 25.818809631
+        },
+        "starmap": {
+          "calls": 1,
+          "self_s": 0.001082292,
+          "cumulative_s": 60.834151500000004
+        },
+        "merge_sequence": {
+          "calls": 583927219,
+          "self_s": 395.373815756,
+          "cumulative_s": 588.5910897910001
+        }
+      }
+    },
+    "bpe_sha256": "fc33e60a1ef7e09dbaaf1587ae3777650de0f06b39cf5233adbcd17be6fe54ad"
+  },
+  "owt": {
+    "state": "COMPLETED",
+    "elapsed": "02:58:31",
+    "maxrss_KiB": 68901220,
+    "bpe_sha256": "765d4eec27ddea9981550b1367e4c750f539e6647ff03fae52668510f210dc7e"
+  }
+}

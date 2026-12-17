@@ -1,0 +1,13 @@
+{
+  "run": "lr_003",
+  "checkpoint": "step_020000.pt",
+  "sha256": "4aa74132cbafcdef5ffe4c274c6506916a07470b506060668677f7b8f2030ba4",
+  "bpe": "fc33e60a1ef7e09dbaaf1587ae3777650de0f06b39cf5233adbcd17be6fe54ad",
+  "parameters": 22696448,
+  "gpu_loss": 1.3397948265075683,
+  "cpu_loss": 1.3397944390773773,
+  "validation_targets": 163840,
+  "validation_bytes": 675138,
+  "bits_per_byte": 0.46907276923163577,
+  "ppl": 3.818260019250631
+}

@@ -1,0 +1,13 @@
+{
+  "run": "batch_128",
+  "checkpoint": "step_010000.pt",
+  "sha256": "a47741cbf73b05c0ac914de0bce99fb15fc3eec82f9b3589ff44b4f58012bd58",
+  "bpe": "fc33e60a1ef7e09dbaaf1587ae3777650de0f06b39cf5233adbcd17be6fe54ad",
+  "parameters": 22696448,
+  "gpu_loss": 1.3367615699768067,
+  "cpu_loss": 1.3367587074637413,
+  "validation_targets": 163840,
+  "validation_bytes": 675138,
+  "bits_per_byte": 0.4680108021210572,
+  "ppl": 3.806695804592429
+}

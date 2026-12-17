@@ -1,0 +1,30 @@
+{
+  "order": "sample-tokenizer",
+  "units": [
+    "utf8_bytes",
+    "tokens",
+    "bytes_per_token"
+  ],
+  "first_ten_valid_with_eot": {
+    "tinystories-tinystories": [
+      10908,
+      2697,
+      4.044493882091213
+    ],
+    "owt-tinystories": [
+      50590,
+      14831,
+      3.411098375025285
+    ],
+    "tinystories-owt": [
+      10908,
+      2797,
+      3.899892742223811
+    ],
+    "owt-owt": [
+      50590,
+      11211,
+      4.512532334314512
+    ]
+  }
+}

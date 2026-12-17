@@ -50,13 +50,13 @@ def train_bpe(input_path:str,special_tokens_list:list[str], vocab_size):
     for sq in complete_Counter:
         sequence2number[sq] = num
         num+=1
-    index:dict[tuple[bytes, bytes], set[int]] = {}
+    index:dict[tuple[bytes, bytes], set[int, ...]] = {}
     number2sequence = {value:key for key, value in sequence2number.items()}
     pair_counts, index = byte_pairs_initialize(complete_Counter, sequence2number, index)                               #用预分词后的Counter做初始化，得到相邻token频次表  
 
     while(len(vocab) < vocab_size):
         max_pair = select_pair(pair_counts)
-        selected_Counter:list[tuple[bytes, ...]] = []
+        selected_Counter:list[tuple[bytes, ...]] = []               #用来存包含max_pair的序列，只跑这些序列来优化merge
         if max_pair is None:                            #找不到下一对token，停止训练
             break
         for i in index[max_pair]:

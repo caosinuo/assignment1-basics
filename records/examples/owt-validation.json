@@ -1,0 +1,13 @@
+{
+  "run": "owt",
+  "checkpoint": "step_020000.pt",
+  "sha256": "dd72c25d4a1c1c890de17aa73f5865872402b4d2f7f16a17b7419d9d51c641ba",
+  "bpe": "765d4eec27ddea9981550b1367e4c750f539e6647ff03fae52668510f210dc7e",
+  "parameters": 45224448,
+  "gpu_loss": 4.007881927490234,
+  "cpu_loss": 4.007879488170147,
+  "validation_targets": 163840,
+  "validation_bytes": 713906,
+  "bits_per_byte": 1.3269921842727461,
+  "ppl": 55.030189106438655
+}
