@@ -6,6 +6,22 @@
 
 仓库包含两套分词器、实验配置、训练曲线和生成样本。下载 [交互式学习曲线](records/学习曲线.html) 后可用浏览器离线查看。原始语料和训练后的语言模型权重另存，`tests/fixtures/ts_tests/model.pt` 是讲义自带的测试样例。
 
+## 代码变更清单
+
+与课程原版 [`a158843`](https://github.com/stanford-cs336/assignment1-basics/commit/a158843b20107949f1a8d7df1b05cd33b9166712) 相比，新增 30 个 Python 文件，修改 2 个。下表中的路径均从仓库根目录开始。原有测试用例和测试数据保持不变。
+
+| 变更 | 模块 | 代码文件 | 用途 |
+| --- | --- | --- | --- |
+| 新增 | BPE 训练与编码 | [`cs336_basics/bpe.py`](cs336_basics/bpe.py)<br>[`cs336_basics/byte_pairs.py`](cs336_basics/byte_pairs.py)<br>[`cs336_basics/pretokenization.py`](cs336_basics/pretokenization.py)<br>[`cs336_basics/tain_tinystories.py`](cs336_basics/tain_tinystories.py)<br>[`cs336_basics/tokenizer.py`](cs336_basics/tokenizer.py)<br>[`cs336_basics/encode_dataset.py`](cs336_basics/encode_dataset.py) | 切分语料、统计并合并字节对，训练词表，支持流式编解码和数据集编码。 |
+| 新增 | Transformer | [`cs336_basics/linear.py`](cs336_basics/linear.py)<br>[`cs336_basics/embedding.py`](cs336_basics/embedding.py)<br>[`cs336_basics/rmsnorm.py`](cs336_basics/rmsnorm.py)<br>[`cs336_basics/feedforward.py`](cs336_basics/feedforward.py)<br>[`cs336_basics/rope.py`](cs336_basics/rope.py)<br>[`cs336_basics/attention.py`](cs336_basics/attention.py)<br>[`cs336_basics/transformer.py`](cs336_basics/transformer.py) | 实现线性层、嵌入、归一化、前馈网络、旋转位置编码、因果多头注意力和语言模型。 |
+| 新增 | 优化与训练 | [`cs336_basics/loss.py`](cs336_basics/loss.py)<br>[`cs336_basics/optimizer.py`](cs336_basics/optimizer.py)<br>[`cs336_basics/data.py`](cs336_basics/data.py)<br>[`cs336_basics/checkpoint.py`](cs336_basics/checkpoint.py)<br>[`cs336_basics/train.py`](cs336_basics/train.py) | 实现交叉熵、AdamW、学习率调度、梯度裁剪、数据抽样、存档和断点续训。 |
+| 新增 | 生成与实验 | [`cs336_basics/generate.py`](cs336_basics/generate.py)<br>[`cs336_basics/sample_owt.py`](cs336_basics/sample_owt.py)<br>[`cs336_basics/pack_owt.py`](cs336_basics/pack_owt.py)<br>[`cs336_basics/capacity.py`](cs336_basics/capacity.py)<br>[`cs336_basics/experiments.py`](cs336_basics/experiments.py) | 采样续写，预取 OpenWebText 窗口，探测批量上限，运行参数对照与消融实验。 |
+| 新增 | 实验工具 | [`export_bpe.py`](export_bpe.py)<br>[`plot_run.py`](plot_run.py)<br>[`check_records.py`](check_records.py) | 导出分词器、绘制学习曲线并复核实验记录。 |
+| 新增 | 权重共享探索 | [`tinystories_tying.py`](tinystories_tying.py)<br>[`evaluate_tying.py`](evaluate_tying.py)<br>[`pilot7.py`](pilot7.py) | 比较共享与独立权重，在额外验证窗口上复测，并在 OpenWebText 小模型上重复对照。 |
+| 新增 | 附加测试 | [`tests/test_tokenizer_encode.py`](tests/test_tokenizer_encode.py) | 检查连续两次合并能否得到预期 token ID。 |
+| 修改 | 预分词示例 | [`cs336_basics/pretokenization_example.py`](cs336_basics/pretokenization_example.py) | 将示例放在主程序入口下，导入分块函数时不会执行文件读取。 |
+| 修改 | 测试接口 | [`tests/adapters.py`](tests/adapters.py) | 把原版的分词、模型、优化器、数据和存档接口接到对应实现。 |
+
 ## 不用 GPU 即可核查
 
 在仓库根目录执行以下命令。已有项目虚拟环境时，可以直接用该环境的 Python 跳过环境安装。
